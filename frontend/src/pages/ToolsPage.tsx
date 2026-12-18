@@ -541,11 +541,11 @@ function RegexTool() {
 }
 
 function ColorTool() {
-  const [hex, setHex] = useState('#c2592a');
+  const [hex, setHex] = useState('#0d9488');
 
   const rgb = useMemo(() => {
     const clean = hex.replace('#', '');
-    if (clean.length !== 6) return { r: 194, g: 89, b: 42 };
+    if (clean.length !== 6) return { r: 13, g: 148, b: 136 };
     return {
       r: parseInt(clean.slice(0, 2), 16),
       g: parseInt(clean.slice(2, 4), 16),

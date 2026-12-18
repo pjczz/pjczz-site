@@ -11,6 +11,12 @@ export interface ThemeMeta {
 
 export const SITE_THEMES: ThemeMeta[] = [
   {
+    id: 'breeze',
+    name: '清风薄荷',
+    subtitle: '北欧极简 · 通透护眼绿',
+    swatches: ['#f2f7f5', '#0d9488', '#132a26'],
+  },
+  {
     id: 'editorial',
     name: '暖纸书房',
     subtitle: '温润米纸 · 衬线阅读感',
@@ -21,12 +27,6 @@ export const SITE_THEMES: ThemeMeta[] = [
     name: '极夜赛博',
     subtitle: '深邃暗夜 · 玻璃微光感',
     swatches: ['#070b14', '#6366f1', '#38bdf8'],
-  },
-  {
-    id: 'breeze',
-    name: '清风薄荷',
-    subtitle: '北欧极简 · 通透护眼绿',
-    swatches: ['#f2f7f5', '#0d9488', '#132a26'],
   },
   {
     id: 'brutal',
@@ -50,7 +50,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (saved && SITE_THEMES.some((t) => t.id === saved)) {
       return saved;
     }
-    return 'editorial';
+    return 'breeze';
   });
 
   useEffect(() => {
