@@ -16,7 +16,7 @@ public class AuthService {
     @Value("${app.auth.username:pjczz}")
     private String adminUsername;
 
-    @Value("${app.auth.password:533533533}")
+    @Value("${app.auth.password:change-me-in-local-yml}")
     private String adminPassword;
 
     private record Session(String username, Instant expiresAt) {}
