@@ -1,0 +1,260 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  BookOpen,
+  Compass,
+  ExternalLink,
+  Eye,
+  Pin,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
+import { bookmarkApi, siteApi } from '../api/client';
+import type { Bookmark, SiteOverview } from '../types';
+import { TOOL_LIST } from '../modules/tools/registry';
+
+export function HomePage() {
+  const [overview, setOverview] = useState<SiteOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    siteApi
+      .overview()
+      .then(setOverview)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleOpenBookmark = (b: Bookmark) => {
+    bookmarkApi.visit(b.id).catch(() => {});
+  };
+
+  return (
+    <div className="space-y-12">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 shadow-sm">
+        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
+        <div className="relative max-w-2xl space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 text-xs font-medium">
+            <Sparkles className="w-3.5 h-3.5" />
+            多写文档 · 愿随心所欲
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            你好，欢迎来到 <span className="text-indigo-600 dark:text-indigo-400">Pjczz</span> 的个人站
+          </h1>
+          <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+            这里整合了从老服务器迁移过来的技术博客、可随时添加和分类管理的个人网站导航，以及开箱即用的在线开发工具箱。架构按模块解耦，后续可以随时扩展更多功能。
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              浏览博客
+            </Link>
+            <Link
+              to="/bookmarks"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm font-medium transition-colors"
+            >
+              <Compass className="w-4 h-4" />
+              网站导航
+            </Link>
+            <Link
+              to="/tools"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium transition-colors"
+            >
+              <Wrench className="w-4 h-4" />
+              工具站
+            </Link>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-slate-100 dark:border-slate-800">
+          <StatCard label="博客文章" value={overview?.stats.postCount ?? '—'} />
+          <StatCard label="收藏网站" value={overview?.stats.bookmarkCount ?? '—'} />
+          <StatCard label="在线工具" value={TOOL_LIST.length} />
+          <StatCard label="累计阅读" value={overview?.stats.totalViews ?? '—'} />
+        </div>
+      </section>
+
+      {error && (
+        <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          后端 API 暂未连接（{error}），请确认 Java 后端服务已启动在 8080 端口。
+        </div>
+      )}
+
+      {/* Recent Blog Posts */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-indigo-500" />
+            <h2 className="text-xl font-bold">最新文章</h2>
+          </div>
+          <Link
+            to="/blog"
+            className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+          >
+            全部文章 <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid sm:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-36 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-4">
+            {(overview?.recentPosts || []).map((post) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.slug}`}
+                className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-indigo-400/70 dark:hover:border-indigo-500/60 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    {post.pinned && (
+                      <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium">
+                        <Pin className="w-3 h-3" /> 置顶
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
+                      {post.category}
+                    </span>
+                    <span>{new Date(post.createdAt).toLocaleDateString('zh-CN')}</span>
+                  </div>
+                  <h3 className="font-semibold text-lg group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                    {post.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+                    {post.summary}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="w-3.5 h-3.5" /> {post.views} 阅读
+                  </span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-medium">阅读全文 →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Featured Bookmarks */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Compass className="w-5 h-5 text-indigo-500" />
+            <h2 className="text-xl font-bold">常用网站导航</h2>
+          </div>
+          <Link
+            to="/bookmarks"
+            className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+          >
+            管理与添加 <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {(overview?.featuredBookmarks || []).map((b) => (
+            <a
+              key={b.id}
+              href={b.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleOpenBookmark(b)}
+              className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-indigo-400/70 dark:hover:border-indigo-500/60 hover:shadow-sm transition-all flex items-start gap-3"
+            >
+              <SiteAvatar icon={b.icon} title={b.title} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1">
+                  <span className="font-medium text-sm truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                    {b.title}
+                  </span>
+                  <ExternalLink className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 shrink-0 transition-opacity" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                  {b.description || b.category}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Tools */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Wrench className="w-5 h-5 text-indigo-500" />
+            <h2 className="text-xl font-bold">快捷工具</h2>
+          </div>
+          <Link
+            to="/tools"
+            className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+          >
+            打开工具站 <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {TOOL_LIST.slice(0, 4).map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <Link
+                key={tool.id}
+                to={`/tools?tool=${tool.id}`}
+                className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-indigo-400/70 dark:hover:border-indigo-500/60 hover:shadow-sm transition-all space-y-2"
+              >
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="font-medium text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                  {tool.name}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                  {tool.description}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
+      <div className="text-2xl font-bold tracking-tight">{value}</div>
+      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{label}</div>
+    </div>
+  );
+}
+
+function SiteAvatar({ icon, title }: { icon?: string; title: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!icon || failed) {
+    return (
+      <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 font-semibold text-sm flex items-center justify-center shrink-0">
+        {title.slice(0, 1).toUpperCase()}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={icon}
+      alt={title}
+      onError={() => setFailed(true)}
+      className="w-9 h-9 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-1 shrink-0"
+    />
+  );
+}
