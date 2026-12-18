@@ -3,12 +3,18 @@ import type { ApiResponse, Bookmark, BookmarkPayload, Post, PostPayload, SiteOve
 const BASE = '/api';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = localStorage.getItem('pjczz-auth-token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(init?.headers as Record<string, string> | undefined),
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
     ...init,
+    headers,
   });
   const json: ApiResponse<T> = await res.json();
   if (!res.ok || !json.success) {
@@ -16,6 +22,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return json.data;
 }
+
+export const authApi = {
+  login: (username: string, password: string) =>
+    request<{ token: string; username: string; role: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  me: () => request<{ authenticated: boolean; username?: string; role?: string }>('/auth/me'),
+};
 
 export const siteApi = {
   overview: () => request<SiteOverview>('/site/overview'),

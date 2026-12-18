@@ -29,3 +29,6 @@ spring:
 app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+  auth:
+    username: ${ADMIN_USERNAME:pjczz}
+    password: ${ADMIN_PASSWORD:533533533}

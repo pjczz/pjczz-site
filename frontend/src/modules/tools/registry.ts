@@ -19,9 +19,16 @@ export interface ToolDefinition {
 }
 
 /**
- * 工具站注册表：新增工具时只需在此处注册并在 ToolsPage 中映射组件即可。
+ * 工具站注册表：免登录即可使用，新增工具只需在此处注册并在 ToolsPage 中映射组件即可。
  */
 export const TOOL_LIST: ToolDefinition[] = [
+  {
+    id: 'base64',
+    name: 'Base64 编解码',
+    description: '支持文本 UTF-8 / URL-Safe 编解码与图片 Base64 互转',
+    category: '编码转换',
+    icon: Binary,
+  },
   {
     id: 'json',
     name: 'JSON 格式化',
@@ -35,13 +42,6 @@ export const TOOL_LIST: ToolDefinition[] = [
     description: '实时 Unix 秒/毫秒时间戳与日期时间互转',
     category: '开发调试',
     icon: Clock,
-  },
-  {
-    id: 'base64',
-    name: 'Base64 编解码',
-    description: '支持中文 UTF-8 的 Base64 编码与解码',
-    category: '编码转换',
-    icon: Binary,
   },
   {
     id: 'url',
@@ -74,7 +74,7 @@ export const TOOL_LIST: ToolDefinition[] = [
   {
     id: 'text',
     name: '文本统计与转换',
-    description: '字数、行数、字节统计及大小写/驼峰转换',
+    description: '字数、行数、字节统计及大小写/空行清理',
     category: '文本与颜色',
     icon: FileText,
   },

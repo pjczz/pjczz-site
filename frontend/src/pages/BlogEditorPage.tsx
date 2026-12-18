@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowLeft, Eye, Save } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, Save } from 'lucide-react';
 import { blogApi } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export function BlogEditorPage() {
   const { id } = useParams<{ id: string }>();
+  const { isAdmin, openLoginModal } = useAuth();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
 
@@ -36,6 +38,26 @@ export function BlogEditorPage() {
       })
       .catch((err) => setError(err.message));
   }, [id]);
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-lg mx-auto t-card p-8 text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl t-badge mx-auto flex items-center justify-center">
+          <Lock className="w-6 h-6" />
+        </div>
+        <h1 className="text-xl font-bold">需要管理员登录</h1>
+        <p className="text-sm t-text-secondary">发布和编辑博客文章需要登录管理员账号。</p>
+        <div className="flex justify-center gap-3 pt-2">
+          <Link to="/blog" className="t-btn-secondary px-4 py-2 text-sm">
+            返回博客
+          </Link>
+          <button onClick={openLoginModal} className="t-btn-primary px-5 py-2 text-sm cursor-pointer">
+            立即登录
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,10 +93,7 @@ export function BlogEditorPage() {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link
-            to="/blog"
-            className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-indigo-600"
-          >
+          <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm t-text-secondary hover:opacity-80">
             <ArrowLeft className="w-4 h-4" /> 返回
           </Link>
           <h1 className="text-xl font-bold">{isEdit ? '编辑文章' : '写新文章'}</h1>
@@ -83,7 +102,7 @@ export function BlogEditorPage() {
           <button
             type="button"
             onClick={() => setPreview((p) => !p)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="t-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium cursor-pointer"
           >
             <Eye className="w-4 h-4" />
             {preview ? '编辑模式' : '预览模式'}
@@ -91,7 +110,7 @@ export function BlogEditorPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white cursor-pointer"
+            className="t-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium disabled:opacity-60 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             {saving ? '保存中...' : '发布保存'}
@@ -100,18 +119,19 @@ export function BlogEditorPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
+        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-500">
           {error}
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+      <div className="t-card p-5 space-y-4">
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="输入文章标题..."
-          className="w-full text-xl font-bold bg-transparent border-b border-slate-200 dark:border-slate-800 pb-3 focus:outline-none focus:border-indigo-500"
+          className="w-full text-xl font-bold bg-transparent pb-3 focus:outline-none"
+          style={{ borderBottom: '1px solid var(--border-color)' }}
         />
 
         <div className="grid sm:grid-cols-3 gap-3">
@@ -120,21 +140,21 @@ export function BlogEditorPage() {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="分类（如：前端技术）"
-            className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="t-input px-3.5 py-2 text-sm"
           />
           <input
             type="text"
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             placeholder="标签（逗号分隔，如：React,Java）"
-            className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="t-input px-3.5 py-2 text-sm"
           />
           <input
             type="text"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder="URL Slug（可选，自动生成）"
-            className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="t-input px-3.5 py-2 text-sm"
           />
         </div>
 
@@ -144,21 +164,20 @@ export function BlogEditorPage() {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="文章摘要（可选，留空将自动从正文提取）"
-            className="flex-1 w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="t-input flex-1 w-full px-3.5 py-2 text-sm"
           />
-          <label className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 shrink-0 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-sm t-text-secondary shrink-0 cursor-pointer">
             <input
               type="checkbox"
               checked={pinned}
               onChange={(e) => setPinned(e.target.checked)}
-              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             />
             置顶文章
           </label>
         </div>
 
         {preview ? (
-          <div className="min-h-[420px] rounded-xl border border-slate-200 dark:border-slate-800 p-6 prose-blog">
+          <div className="min-h-[420px] rounded-xl p-6 prose-blog t-muted">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {content || '*暂无内容*'}
             </ReactMarkdown>
@@ -169,7 +188,7 @@ export function BlogEditorPage() {
             onChange={(e) => setContent(e.target.value)}
             rows={18}
             placeholder="支持标准 Markdown 语法（代码块、表格、引用、列表等）..."
-            className="w-full rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="t-input w-full p-4 text-sm font-mono leading-relaxed"
           />
         )}
       </div>
